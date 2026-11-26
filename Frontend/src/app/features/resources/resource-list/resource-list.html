@@ -19,6 +19,10 @@
       </div>
 
       <div class="resource-list__actions">
+        <p-button label="Uso de insumos" icon="pi pi-chart-bar" [text]="true" (onClick)="goToUsage()" />
+        @if (canWriteApus()) {
+          <p-button label="Copiar Matriz" icon="pi pi-copy" [text]="true" (onClick)="matrixCopyVisible.set(true)" />
+        }
         @if (canWrite()) {
           <p-button label="Nuevo insumo" icon="pi pi-plus" (onClick)="openCreate()" />
           <p-button
@@ -295,3 +299,5 @@
     />
   </div>
 }
+
+<app-matrix-copy-dialog [(visible)]="matrixCopyVisible" [projectId]="projectId ?? ''" (copied)="applyFilters()" />

@@ -54,9 +54,12 @@ const QUOTATION_STATUS_ICONS: Record<string, string> = {
  * Listado de insumos del proyecto (`REQ-INSUMOS-23`): filtros, orden y paginación en servidor; todas las
  * demás operaciones se resuelven en modales.
  */
+import { MatrixCopyDialog } from '../matrix-copy-dialog/matrix-copy-dialog';
+
 @Component({
   selector: 'app-resource-list',
   imports: [
+    MatrixCopyDialog,
     FormsModule,
     TableModule,
     ButtonModule,
@@ -87,6 +90,7 @@ export class ResourceList {
   private readonly confirmationService = inject(ConfirmationService);
   readonly projectContext = inject(ProjectContextService);
 
+  readonly matrixCopyVisible = signal(false);
   readonly projectId = this.route.snapshot.paramMap.get('id');
 
   readonly canWrite = computed(() => this.authService.can(Permission.resourcesWrite));
@@ -279,6 +283,10 @@ export class ResourceList {
   /** Etiqueta legible del estado, usada en el tooltip y en el `aria-label` del emoji. */
   quotationStatusLabel(status: string): string {
     return this.statusOptions.find((option) => option.value === status)?.label ?? status;
+  }
+
+  goToUsage(): void {
+    void this.router.navigate(['/proyectos', this.projectId, 'uso-insumos']);
   }
 
   openCreate(): void {

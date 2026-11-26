@@ -1,0 +1,120 @@
+<div class="page">
+  <div class="page__header">
+    <h2>Proveedores</h2>
+    @if (canWrite) {
+      <p-button label="Nuevo proveedor" icon="pi pi-plus" (onClick)="openForm(null)" />
+    }
+  </div>
+
+  <div class="page__filters">
+    <input pInputText placeholder="Razón social" aria-label="Razón social" [(ngModel)]="businessName" (keyup.enter)="search()" />
+    <input pInputText placeholder="Contacto" aria-label="Contacto" [(ngModel)]="contactName" (keyup.enter)="search()" />
+    @if (canListCompanies) {
+      <p-select [options]="companies()" optionLabel="businessName" optionValue="companyId" [(ngModel)]="companyId" placeholder="Compañía" [showClear]="true" ariaLabel="Compañía" (onChange)="search()" />
+    }
+    <p-button label="Buscar" icon="pi pi-search" [outlined]="true" (onClick)="search()" />
+  </div>
+
+  <p-table
+    [value]="suppliers()"
+    [lazy]="true"
+    (onLazyLoad)="onLazyLoad($event)"
+    [paginator]="true"
+    [rows]="rows"
+    [first]="first"
+    [totalRecords]="total()"
+    [rowsPerPageOptions]="[10, 50, 100]"
+    [loading]="loading()"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Razón social</th>
+        <th>Contacto</th>
+        <th>Teléfono</th>
+        <th>Correo</th>
+        <th>Municipio</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-supplier>
+      <tr>
+        <td>{{ supplier.businessName }}</td>
+        <td>{{ supplier.contactName || '—' }}</td>
+        <td>{{ supplier.contactPhone || '—' }}</td>
+        <td>{{ supplier.email || '—' }}</td>
+        <td>{{ supplier.municipalityName || '—' }}</td>
+        <td>
+          <p-tag [value]="supplier.isActive ? 'Activo' : 'Inactivo'" [severity]="supplier.isActive ? 'success' : 'danger'" />
+        </td>
+        <td class="page__actions">
+          <p-button icon="pi pi-map-marker" [text]="true" ariaLabel="Comparar ubicación" title="Comparar ubicación con un proyecto" (onClick)="openAlert(supplier)" />
+          @if (canWrite) {
+            <p-button icon="pi pi-pencil" [text]="true" ariaLabel="Editar" title="Editar" (onClick)="openForm(supplier)" />
+            <p-button
+              [icon]="supplier.isActive ? 'pi pi-ban' : 'pi pi-check-circle'"
+              [text]="true"
+              [severity]="supplier.isActive ? 'danger' : 'success'"
+              [ariaLabel]="supplier.isActive ? 'Desactivar' : 'Activar'"
+              (onClick)="toggleStatus(supplier)"
+            />
+          }
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="7">No hay proveedores para mostrar.</td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog
+  [(visible)]="formVisible"
+  (onHide)="formOpen = false"
+  [modal]="true"
+  [header]="editing() ? 'Editar proveedor' : 'Nuevo proveedor'"
+  [style]="{ width: '42rem', maxWidth: '95vw' }"
+>
+  <form [formGroup]="form" (ngSubmit)="save()" class="form-stack">
+    <div class="form-columns">
+      <div class="field"><label for="sName">Razón social</label><input id="sName" pInputText formControlName="businessName" /></div>
+      <div class="field"><label for="sContact">Contacto</label><input id="sContact" pInputText formControlName="contactName" /></div>
+      <div class="field"><label for="sPhone">Teléfono</label><input id="sPhone" pInputText formControlName="contactPhone" /></div>
+      <div class="field"><label for="sEmail">Correo</label><input id="sEmail" type="email" pInputText formControlName="email" /></div>
+      <div class="field"><label for="sAddress">Dirección</label><input id="sAddress" pInputText formControlName="address" /></div>
+    </div>
+    @if (formOpen) {
+      <app-location-fields [group]="form.controls.location" />
+    }
+    <div class="field">
+      <label for="sNotes">Observaciones</label>
+      <textarea id="sNotes" pTextarea rows="2" formControlName="observations"></textarea>
+    </div>
+    @if (formError()) {
+      <p-message severity="error" [text]="formError()!" />
+    }
+    <div><p-button type="submit" label="Guardar" icon="pi pi-check" [loading]="saving()" /></div>
+  </form>
+</p-dialog>
+
+<p-dialog [(visible)]="alertVisible" [modal]="true" header="Comparar ubicación" [style]="{ width: '30rem', maxWidth: '95vw' }">
+  <div class="form-stack">
+    <p>{{ alertSupplier()?.businessName }}</p>
+    <p-select
+      [options]="projects()"
+      optionLabel="name"
+      optionValue="projectId"
+      [(ngModel)]="alertProjectId"
+      placeholder="Selecciona un proyecto"
+      appendTo="body"
+      ariaLabel="Proyecto"
+      (onChange)="compareLocation()"
+    />
+    @if (alert(); as result) {
+      <p-message
+        [severity]="!result.canCompare ? 'info' : result.isSameLocation ? 'success' : 'warn'"
+        [text]="result.message"
+      />
+    }
+  </div>
+</p-dialog>

@@ -45,6 +45,14 @@ export class MainLayout {
       operacion.push({ label: 'Proyectos', icon: 'pi pi-briefcase', routerLink: '/proyectos' });
     }
 
+    if (this.authService.can(Permission.suppliersRead)) {
+      operacion.push({ label: 'Proveedores', icon: 'pi pi-truck', routerLink: '/proveedores' });
+    }
+
+    if (this.authService.can(Permission.apuPublicRead)) {
+      operacion.push({ label: 'Catálogo público', icon: 'pi pi-globe', routerLink: '/catalogo-publico' });
+    }
+
     const administracion: NavItem[] = [];
 
     if (this.authService.can(Permission.companiesRead)) {
@@ -53,6 +61,10 @@ export class MainLayout {
 
     if (this.authService.can(Permission.usersRead)) {
       administracion.push({ label: 'Usuarios', icon: 'pi pi-users', routerLink: '/usuarios' });
+    }
+
+    if (this.authService.can(Permission.auditBootstrapRead)) {
+      administracion.push({ label: 'Auditoría', icon: 'pi pi-history', routerLink: '/auditoria' });
     }
 
     const groups: NavGroup[] = [{ label: 'Operación', items: operacion }];

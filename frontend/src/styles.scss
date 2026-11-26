@@ -29,3 +29,30 @@ body {
   color: var(--p-red-500, #ef4444);
   font-weight: 600;
 }
+
+/* Estructura común de pantallas y formularios. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  h2 { margin: 0; }
+  &__header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  &__subtitle { margin: 0; color: var(--p-text-muted-color, #6b7280); }
+  &__filters { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  &__actions { display: flex; gap: 0.25rem; }
+}
+
+.form-stack { display: flex; flex-direction: column; gap: 0.75rem; }
+.form-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+.field { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+
+  &__card { width: 24rem; max-width: 100%; }
+}

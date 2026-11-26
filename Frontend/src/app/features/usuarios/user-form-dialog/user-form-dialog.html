@@ -1,0 +1,63 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  (onShow)="prepare()"
+  (onHide)="open.set(false)"
+  [header]="isEdit() ? 'Editar usuario' : 'Nuevo usuario'"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '46rem', maxWidth: '95vw' }"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-stack">
+    @if (isEdit()) {
+      <p-message
+        severity="info"
+        text="El listado no incluye la fecha de nacimiento ni la residencia: indícalas de nuevo. La tarjeta profesional quedará vacía."
+      />
+    }
+    <div class="form-columns">
+      <div class="field"><label for="uFirstName">Primer nombre</label><input id="uFirstName" pInputText formControlName="firstName" /></div>
+      <div class="field"><label for="uMiddleName">Segundo nombre</label><input id="uMiddleName" pInputText formControlName="middleName" /></div>
+      <div class="field"><label for="uLastName">Primer apellido</label><input id="uLastName" pInputText formControlName="lastName" /></div>
+      <div class="field"><label for="uSecondLastName">Segundo apellido</label><input id="uSecondLastName" pInputText formControlName="secondLastName" /></div>
+      <div class="field">
+        <label>Tipo de documento</label>
+        <p-select formControlName="documentType" [options]="documentTypes()" optionLabel="name" optionValue="code" appendTo="body" ariaLabel="Tipo de documento" />
+      </div>
+      <div class="field"><label for="uDocumentNumber">Número de documento</label><input id="uDocumentNumber" pInputText formControlName="documentNumber" /></div>
+      <div class="field"><label for="uBirthDate">Fecha de nacimiento</label><input id="uBirthDate" type="date" pInputText formControlName="birthDate" /></div>
+      <div class="field"><label for="uEmail">Correo</label><input id="uEmail" type="email" pInputText formControlName="email" /></div>
+      <div class="field"><label for="uUsername">Usuario</label><input id="uUsername" pInputText formControlName="username" autocomplete="off" /></div>
+      @if (!isEdit()) {
+        <div class="field">
+          <label>Contraseña</label>
+          <p-password formControlName="password" [feedback]="false" [toggleMask]="true" [fluid]="true" autocomplete="new-password" ariaLabel="Contraseña" />
+          <small>{{ passwordHint }}</small>
+        </div>
+        <div class="field">
+          <label>Rol</label>
+          <p-select formControlName="assignedRoleCode" [options]="roleOptions()" optionLabel="label" optionValue="value" appendTo="body" ariaLabel="Rol" />
+        </div>
+        @if (companies().length > 0) {
+          <div class="field">
+            <label>Compañía (opcional)</label>
+            <p-select formControlName="companyId" [options]="companies()" optionLabel="businessName" optionValue="companyId" appendTo="body" [showClear]="true" [filter]="true" filterBy="businessName" ariaLabel="Compañía" />
+          </div>
+        }
+      }
+    </div>
+
+    @if (open()) {
+      <app-location-fields [group]="form.controls.residence" />
+    }
+
+    @if (errorMessage()) {
+      <p-message severity="error" [text]="errorMessage()!" />
+    }
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" [text]="true" (onClick)="visible.set(false)" />
+    <p-button label="Guardar" icon="pi pi-check" [loading]="saving()" (onClick)="submit()" />
+  </ng-template>
+</p-dialog>

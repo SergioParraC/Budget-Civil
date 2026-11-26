@@ -439,6 +439,10 @@ export class Edt {
     });
   }
 
+  goToCopyApu(): void {
+    void this.router.navigate(['/proyectos', this.projectId, 'edt', 'copiar-apu']);
+  }
+
   expandAll(): void {
     const ids = new Set<string>();
     const visit = (list: WbsNode[]) =>

@@ -6,6 +6,8 @@ import { PagedResult, PageQuery } from '../models/api-envelope.model';
 import { RoleCode } from '../models/company.model';
 import { UserListItem } from '../models/user.model';
 
+import { CreateUserRequest, UpdatePersonRequest } from '../models/account.model';
+
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private readonly http = inject(HttpClient);
@@ -68,6 +70,21 @@ export class UserService {
     if (query.email) params = params.set('email', query.email);
 
     return this.http.get<UserListItem[]>(`${this.baseUrl}/representative-candidates`, { params });
+  }
+
+  create(request: CreateUserRequest) {
+    return this.http.post<{ userId: string }>(this.baseUrl, request);
+  }
+
+  update(userId: string, request: UpdatePersonRequest) {
+    return this.http.put<{ userId: string }>(`${this.baseUrl}/${userId}`, request);
+  }
+
+  enablePasswordRecovery(userId: string, reason: string) {
+    return this.http.post<{ userId: string; recoveryEnabled: boolean }>(
+      `${this.baseUrl}/${userId}/password-recovery/enable`,
+      { reason }
+    );
   }
 
   getById(userId: string) {

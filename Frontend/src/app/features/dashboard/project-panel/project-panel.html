@@ -1,0 +1,222 @@
+@if (loading()) {
+  <div class="panel__grid">
+    <p-skeleton height="12rem" />
+    <p-skeleton height="12rem" />
+    <p-skeleton height="14rem" />
+    <p-skeleton height="14rem" />
+  </div>
+} @else {
+  <section class="panel">
+    <header class="panel__head">
+      <div class="panel__head-text">
+        <div class="panel__title-row">
+          <h3>{{ project()?.name }}</h3>
+          @if (statusInfo(); as status) {
+            <p-tag [value]="status.label" [severity]="status.severity" />
+          }
+          @if (project()?.isPublic) {
+            <p-tag value="Público" severity="info" icon="pi pi-globe" />
+          }
+        </div>
+        <p class="panel__muted">
+          {{ project()?.code || 'Sin código' }}
+          @if (project()?.description) {
+            · {{ project()?.description }}
+          }
+        </p>
+      </div>
+      <div class="panel__links">
+        <p-button label="Configuración" icon="pi pi-cog" [text]="true" [routerLink]="['/proyectos', projectId()]" />
+        @if (canWbs) {
+          <p-button label="Presupuesto" icon="pi pi-sitemap" [outlined]="true" [routerLink]="['/proyectos', projectId(), 'edt']" />
+        }
+        @if (canResources) {
+          <p-button label="Insumos" icon="pi pi-box" [outlined]="true" [routerLink]="['/proyectos', projectId(), 'insumos']" />
+        }
+      </div>
+    </header>
+
+    <div class="panel__grid">
+      <!-- Valor total y su relación con el tope -->
+      <article class="card">
+        <span class="card__label">Valor total del proyecto</span>
+        <span class="hero">
+          {{ compact(budget()?.total) }}
+          <small>{{ currency() }}</small>
+        </span>
+        <span class="panel__muted">{{ money(budget()?.total) }} {{ currency() }}</span>
+
+        @if (meter(); as m) {
+          <div class="meter" role="img" [attr.aria-label]="'Uso del tope presupuestal: ' + m.used + '%'">
+            <div class="meter__track">
+              <div [class]="'meter__fill meter__fill--' + m.level" [style.width.%]="m.width"></div>
+            </div>
+            <div class="meter__caption">
+              <span>
+                @if (m.level === 'critical') {
+                  <i class="pi pi-exclamation-circle status-icon--critical"></i> Supera el tope
+                } @else if (m.level === 'warning') {
+                  <i class="pi pi-exclamation-triangle status-icon--warning"></i> Cerca del tope
+                } @else {
+                  <i class="pi pi-check-circle status-icon--good"></i> Dentro del tope
+                }
+              </span>
+              <span>{{ m.used }} % de {{ compact(budget()?.budgetLimit) }}</span>
+            </div>
+          </div>
+        } @else {
+          <span class="panel__muted">Sin tope presupuestal configurado.</span>
+        }
+
+        @if (budget() && !budget()!.isComplete) {
+          <span class="panel__warn">
+            <i class="pi pi-exclamation-triangle"></i>
+            Incompleto: {{ budget()!.itemsWithoutApu }} ítem(s) sin APU y {{ budget()!.itemsWithoutPrice }} sin precio.
+          </span>
+        }
+      </article>
+
+      <!-- Costo directo + AIU -->
+      <article class="card">
+        <span class="card__label">Composición del valor</span>
+        <table class="breakdown">
+          <tbody>
+            @for (row of costBreakdown(); track row.label) {
+              <tr>
+                <th scope="row">
+                  {{ row.label }}
+                  @if (row.percent !== null) {
+                    <small>{{ row.percent }} %</small>
+                  }
+                </th>
+                <td>{{ money(row.value) }}</td>
+              </tr>
+            }
+            <tr class="breakdown__total">
+              <th scope="row">Total</th>
+              <td>{{ money(budget()?.total) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="facts">
+          <span><strong>{{ budget()?.itemCount ?? 0 }}</strong> ítems</span>
+          <span>Firma: <strong>{{ signingLabel() }}</strong></span>
+          <span>Auditor: <strong>{{ project()?.requiresAuditor ? 'requerido' : 'no requerido' }}</strong></span>
+        </div>
+      </article>
+
+      @if (canWbs) {
+        <!-- Costo directo por capítulo -->
+        <article class="card">
+          <span class="card__label">Costo directo por capítulo ({{ currency() }})</span>
+          @if (chapters().length > 0) {
+            <ul class="bars" aria-label="Costo directo por capítulo">
+              @for (bar of chapters(); track bar.key) {
+                <li
+                  class="bars__row"
+                  tabindex="0"
+                  [pTooltip]="bar.label + ': ' + money(bar.value) + ' (' + bar.share + ' %)'"
+                  tooltipPosition="top"
+                >
+                  <span class="bars__name">{{ bar.label }}</span>
+                  <span class="bars__track"><span class="bars__fill" [style.width.%]="bar.width"></span></span>
+                  <span class="bars__value">{{ compact(bar.value) }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="panel__muted">El presupuesto todavía no tiene capítulos con costo.</p>
+          }
+        </article>
+      }
+
+      @if (canResources) {
+        <!-- Costo de insumos por tipo -->
+        <article class="card">
+          <span class="card__label">Costo de insumos por tipo ({{ currency() }})</span>
+          @if (usageBars().length > 0) {
+            <ul class="bars" aria-label="Costo de insumos por tipo">
+              @for (bar of usageBars(); track bar.key) {
+                <li
+                  class="bars__row"
+                  tabindex="0"
+                  [pTooltip]="bar.label + ': ' + money(bar.value) + ' (' + bar.share + ' %)'"
+                  tooltipPosition="top"
+                >
+                  <span class="bars__name">{{ bar.label }}</span>
+                  <span class="bars__track"><span class="bars__fill" [style.width.%]="bar.width"></span></span>
+                  <span class="bars__value">{{ compact(bar.value) }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="panel__muted">Aún no hay insumos usados en APU.</p>
+          }
+          @if (usageMissing().length > 0) {
+            <span class="panel__muted">Sin costo calculado: {{ usageMissing().join(', ') }}.</span>
+          }
+          <a class="panel__link" [routerLink]="['/proyectos', projectId(), 'uso-insumos']">Ver el uso de insumos</a>
+        </article>
+
+        <!-- Estado de cotización -->
+        <article class="card">
+          <span class="card__label">Cotización de insumos</span>
+          @if (quotationTotal() > 0) {
+            <span class="card__value">{{ quotationSegments()[0].share }} % cotizado</span>
+            <div class="segments" role="img" [attr.aria-label]="'Insumos por estado. ' + quotationAria()">
+              @for (segment of quotationSegments(); track segment.key) {
+                @if (segment.value > 0) {
+                  <span
+                    [class]="'segments__part segments__part--' + segment.key"
+                    [style.flex-grow]="segment.value"
+                    [pTooltip]="segment.label + ': ' + segment.value + ' (' + segment.share + ' %)'"
+                    tooltipPosition="top"
+                  >
+                    @if (segment.share >= 12) {
+                      {{ segment.value }}
+                    }
+                  </span>
+                }
+              }
+            </div>
+            <ul class="legend">
+              @for (segment of quotationSegments(); track segment.key) {
+                <li>
+                  <span [class]="'legend__swatch legend__swatch--' + segment.key"></span>
+                  <i [class]="segment.icon"></i>
+                  {{ segment.label }} <strong>{{ segment.value }}</strong>
+                </li>
+              }
+            </ul>
+            @if (quotationSegments()[0].share < 100) {
+              <span class="panel__muted">Para pasar a Cotizado se necesita el 100 %.</span>
+            }
+          } @else {
+            <p class="panel__muted">El proyecto no tiene insumos registrados.</p>
+          }
+        </article>
+      }
+
+      <!-- Equipo -->
+      <article class="card">
+        <span class="card__label">Equipo del proyecto</span>
+        @if (members().length > 0) {
+          <ul class="team">
+            @for (member of members(); track member.membershipId) {
+              <li>
+                <span class="team__avatar">{{ initials(member) }}</span>
+                <span class="team__who">
+                  <strong>{{ member.firstName }} {{ member.lastName }}</strong>
+                  <small>{{ member.username }}</small>
+                </span>
+                <p-tag [value]="member.roleName || member.roleCode" severity="secondary" />
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="panel__muted">Sin miembros activos.</p>
+        }
+      </article>
+    </div>
+  </section>
+}

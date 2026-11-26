@@ -1,5 +1,10 @@
 <div class="usuario-list">
-  <h2>Usuarios</h2>
+  <div class="page__header">
+    <h2>Usuarios</h2>
+    @if (canCreate) {
+      <p-button label="Nuevo usuario" icon="pi pi-user-plus" (onClick)="openForm(null)" />
+    }
+  </div>
 
   <p-table
     [value]="users()"
@@ -31,6 +36,12 @@
           />
         </td>
         <td class="usuario-list__actions">
+          @if (canUpdate) {
+            <p-button icon="pi pi-pencil" [text]="true" ariaLabel="Editar" title="Editar" (onClick)="openForm(user)" />
+          }
+          @if (canEnableRecovery) {
+            <p-button icon="pi pi-key" [text]="true" ariaLabel="Habilitar recuperación de contraseña" title="Habilitar recuperación de contraseña" (onClick)="enableRecovery(user)" />
+          }
           @if (canChangeRole) {
             <p-button icon="pi pi-id-card" [text]="true" (onClick)="openRoleDialog(user)" />
           }
@@ -87,3 +98,11 @@
     <p-button type="submit" label="Guardar" />
   </form>
 </p-dialog>
+
+<app-user-form-dialog
+  [(visible)]="formVisible"
+  [user]="editingUser()"
+  [companies]="companies()"
+  [roleOptions]="roleOptions"
+  (saved)="load()"
+/>

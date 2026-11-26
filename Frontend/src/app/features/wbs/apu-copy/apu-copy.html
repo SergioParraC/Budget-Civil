@@ -1,0 +1,88 @@
+<div class="page">
+  <a [routerLink]="['/proyectos', projectId, 'edt']">← Presupuesto</a>
+  <h2>Copiar APU</h2>
+  <p class="page__subtitle">Destino: {{ projectContext.project()?.name }}</p>
+
+  @if (errorMessage()) {
+    <p-message severity="error" [text]="errorMessage()!" />
+  }
+
+  <p-card header="1. Elige el APU de origen">
+    <div class="form-stack">
+      <div class="page__filters">
+        <p-select [options]="projects()" optionLabel="name" optionValue="projectId" [(ngModel)]="sourceProjectId" placeholder="Proyecto de origen" [filter]="true" filterBy="name" ariaLabel="Proyecto de origen" (onChange)="loadApus()" />
+        <input pInputText placeholder="Buscar APU" aria-label="Buscar APU" [(ngModel)]="search" (keyup.enter)="loadApus()" />
+        <p-button label="Buscar" icon="pi pi-search" [outlined]="true" [disabled]="!sourceProjectId" (onClick)="loadApus()" />
+      </div>
+      <p-table [value]="apus()" [loading]="loading()" [paginator]="true" [rows]="10">
+        <ng-template pTemplate="header">
+          <tr><th>Código</th><th>Descripción</th><th>Unidad</th><th>Precio unitario</th><th></th></tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-apu>
+          <tr>
+            <td>{{ apu.code }}</td>
+            <td>{{ apu.description }}</td>
+            <td>{{ apu.unit }}</td>
+            <td>{{ apu.unitPrice !== null ? (apu.unitPrice | number: '1.0-2') : '—' }}</td>
+            <td>
+              <p-button [label]="selected?.apuId === apu.apuId ? 'Seleccionado' : 'Elegir'" [text]="true" (onClick)="select(apu)" />
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="5">Selecciona un proyecto con APU.</td></tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </p-card>
+
+  @if (rows(); as items) {
+    <p-card header="2. Resuelve los insumos">
+      <p-table [value]="items">
+        <ng-template pTemplate="header">
+          <tr><th>Insumo de origen</th><th>Unidad</th><th>Precio</th><th>Coincidencia</th><th>Decisión</th></tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td>{{ row.description }}</td>
+            <td>{{ row.unit || '—' }}</td>
+            <td>{{ row.unitPrice !== null ? (row.unitPrice | number: '1.0-2') : '—' }}</td>
+            <td>
+              <p-tag
+                [value]="row.match === 'EXACT' ? 'Exacta' : row.match === 'SIMILAR' ? 'Similar' : 'Nuevo'"
+                [severity]="row.match === 'NONE' ? 'info' : 'warn'"
+              />
+            </td>
+            <td>
+              @if (row.requiresResolution) {
+                <p-select [options]="row.options" optionLabel="label" optionValue="value" [(ngModel)]="row.choice" placeholder="Decide" appendTo="body" ariaLabel="Decisión" />
+              } @else {
+                Se copia automáticamente
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="5">No hay insumos simples que resolver.</td></tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+
+    <p-card header="3. Ubica el ítem en el presupuesto">
+      <div class="form-stack">
+        <div class="form-columns">
+          <div class="field"><label for="copyCode">Código</label><input id="copyCode" pInputText maxlength="5" [(ngModel)]="code" /></div>
+          <div class="field">
+            <label>Capítulo</label>
+            <p-select [options]="chapters()" optionLabel="label" optionValue="id" [(ngModel)]="chapterId" placeholder="Raíz del presupuesto" [showClear]="true" ariaLabel="Capítulo" />
+          </div>
+          <div class="field">
+            <label>Cantidad de obra</label>
+            <p-inputnumber [(ngModel)]="quantity" [min]="0" [maxFractionDigits]="4" ariaLabel="Cantidad de obra" />
+          </div>
+        </div>
+        <div><p-button label="Copiar APU" icon="pi pi-copy" [loading]="saving()" [disabled]="!canCopy()" (onClick)="copy()" /></div>
+      </div>
+    </p-card>
+  }
+</div>

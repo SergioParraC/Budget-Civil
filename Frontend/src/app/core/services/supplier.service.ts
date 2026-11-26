@@ -11,6 +11,9 @@ import {
 } from '../models/resource.model';
 
 /** Directorio de proveedores de la compañía (`GET /suppliers/options`, `POST /suppliers`, `PUT /suppliers/{id}`). */
+import { PagedResult } from '../models/api-envelope.model';
+import { LocationAlert } from '../models/resource.model';
+
 @Injectable({ providedIn: 'root' })
 export class SupplierService {
   private readonly http = inject(HttpClient);
@@ -23,6 +26,25 @@ export class SupplierService {
     params = params.set('limit', query.limit ?? 50);
 
     return this.http.get<SupplierOptionsResponse>(`${this.baseUrl}/options`, { params });
+  }
+
+  /** Listado paginado del directorio (`GET /suppliers`). */
+  list(query: { businessName?: string; contactName?: string; companyId?: string; page: number; pageSize: number }) {
+    let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
+    if (query.businessName?.trim()) params = params.set('businessName', query.businessName.trim());
+    if (query.contactName?.trim()) params = params.set('contactName', query.contactName.trim());
+    if (query.companyId) params = params.set('companyId', query.companyId);
+    return this.http.get<PagedResult<SupplierDetail>>(this.baseUrl, { params });
+  }
+
+  setStatus(supplierId: string, isActive: boolean) {
+    return this.http.patch<SupplierDetail>(`${this.baseUrl}/${supplierId}/status`, { isActive });
+  }
+
+  locationAlert(supplierId: string, projectId: string) {
+    return this.http.get<LocationAlert>(`${this.baseUrl}/${supplierId}/location-alert`, {
+      params: new HttpParams().set('projectId', projectId)
+    });
   }
 
   /** Detalle completo del proveedor (`REQ-PROVEEDORES-02`, `REQ-PROVEEDORES-03`). */

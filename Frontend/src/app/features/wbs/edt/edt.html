@@ -74,6 +74,9 @@
             (onClick)="goToNewApu(selectedChapterId())"
           />
         }
+        @if (canCreateApu()) {
+          <p-button label="Copiar APU" icon="pi pi-copy" [text]="true" (onClick)="goToCopyApu()" />
+        }
         @if (saving() || savingQuantityId()) {
           <p-tag value="Guardando…" severity="warn" />
         }

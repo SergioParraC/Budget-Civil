@@ -1,8 +1,156 @@
 <div class="dashboard">
-  <p-card [header]="'Bienvenido, ' + (currentUser()?.username ?? '')">
-    <p class="dashboard__role">Rol: <strong>{{ roleLabel() }}</strong></p>
-  </p-card>
+  <header class="dashboard__header">
+    <div>
+      <h2>Hola, {{ currentUser()?.username }}</h2>
+      <p class="dashboard__muted">
+        {{ roleLabel() }}
+        @if (company(); as companyInfo) {
+          · {{ companyInfo.businessName }}
+        }
+      </p>
+    </div>
+    @if (canSeeProjects) {
+      <div class="dashboard__header-actions">
+        <p-button icon="pi pi-refresh" [text]="true" ariaLabel="Actualizar métricas" [loading]="portfolioLoading()" (onClick)="loadPortfolio()" />
+        @if (canCreateProjects) {
+          <p-button label="Nuevo proyecto" icon="pi pi-plus" routerLink="/proyectos/nuevo" />
+        }
+      </div>
+    }
+  </header>
 
+  @if (canSeeProjects) {
+    @if (portfolioError()) {
+      <p-message severity="error" [text]="portfolioError()!" />
+    }
+
+    <!-- Métricas principales -->
+    <section class="kpis" aria-label="Métricas principales">
+      @if (portfolioLoading() && portfolio().length === 0) {
+        @for (n of [1, 2, 3, 4]; track n) {
+          <p-skeleton height="6.5rem" />
+        }
+      } @else {
+        <article class="kpi">
+          <span class="kpi__label">Proyectos</span>
+          <span class="kpi__value">{{ kpis().projects }}</span>
+          <span class="kpi__note">{{ kpis().active }} activos · {{ kpis().quoted }} cotizados o finalizados</span>
+        </article>
+        <article class="kpi">
+          <span class="kpi__label">Valor presupuestado</span>
+          <span class="kpi__value">
+            {{ compact(kpis().total) }}
+            <small>{{ kpis().currency }}</small>
+          </span>
+          <span class="kpi__note">Suma de {{ kpis().pricedCount }} proyecto(s) con total calculado</span>
+        </article>
+        <article class="kpi">
+          <span class="kpi__label">Sobre el tope</span>
+          <span class="kpi__value">{{ kpis().overBudget }}</span>
+          <span class="kpi__note">
+            @if (kpis().overBudget > 0) {
+              <i class="pi pi-exclamation-circle kpi__icon--critical"></i> Revisar alcance o tope
+            } @else {
+              <i class="pi pi-check-circle kpi__icon--good"></i> Ninguno supera su tope
+            }
+          </span>
+        </article>
+        <article class="kpi">
+          <span class="kpi__label">Presupuestos incompletos</span>
+          <span class="kpi__value">{{ kpis().incomplete }}</span>
+          <span class="kpi__note">
+            @if (kpis().pendingItems > 0) {
+              <i class="pi pi-exclamation-triangle kpi__icon--warning"></i> {{ kpis().pendingItems }} ítem(s) sin APU o sin precio
+            } @else {
+              <i class="pi pi-check-circle kpi__icon--good"></i> Todos los ítems tienen precio
+            }
+          </span>
+        </article>
+      }
+    </section>
+
+    @if (!portfolioLoading() && portfolio().length === 0 && !portfolioError()) {
+      <p-message severity="info" text="Todavía no hay proyectos visibles para tu usuario." />
+    }
+
+    @if (portfolio().length > 0) {
+      <!-- Proyecto en foco -->
+      <section class="dashboard__section">
+        <div class="dashboard__section-head">
+          <h3>Proyecto en foco</h3>
+          <p-select
+            [options]="projectOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="selectedProjectId()"
+            (ngModelChange)="selectProject($event)"
+            [filter]="projectOptions().length > 6"
+            filterBy="label"
+            ariaLabel="Proyecto en foco"
+            styleClass="dashboard__select"
+          />
+        </div>
+        @if (selectedProjectId(); as projectId) {
+          <app-project-panel [projectId]="projectId" [budget]="selectedBudget()" />
+        }
+      </section>
+
+      <!-- Cartera: tabla con el valor y el uso del tope de cada proyecto -->
+      <section class="dashboard__section">
+        <h3>Cartera de proyectos</h3>
+        <p-table [value]="portfolio()" [rows]="10" [paginator]="portfolio().length > 10" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Proyecto</th>
+              <th>Estado</th>
+              <th class="num">Valor total</th>
+              <th class="num">Tope</th>
+              <th>Uso del tope</th>
+              <th>Completo</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr [class.dashboard__row--selected]="row.project.projectId === selectedProjectId()">
+              <td>
+                <button type="button" class="dashboard__link-btn" (click)="selectProject(row.project.projectId)">
+                  {{ row.project.name }}
+                </button>
+              </td>
+              <td><p-tag [value]="statusOf(row).label" [severity]="statusOf(row).severity" /></td>
+              <td class="num">{{ money(row.budget?.total) }} <small>{{ row.budget?.baseCurrency?.isoCode }}</small></td>
+              <td class="num">{{ money(row.budget?.budgetLimit) }}</td>
+              <td>
+                @if (row.used !== null) {
+                  <div class="mini-meter" [attr.aria-label]="row.used + ' % del tope'">
+                    <span class="mini-meter__track">
+                      <span
+                        [class]="'mini-meter__fill mini-meter__fill--' + usageLevel(row.used, row.budget?.isOverBudget)"
+                        [style.width.%]="row.used > 100 ? 100 : row.used"
+                      ></span>
+                    </span>
+                    <span class="mini-meter__value">{{ row.used }} %</span>
+                  </div>
+                } @else {
+                  <span class="dashboard__muted">Sin tope</span>
+                }
+              </td>
+              <td>
+                @if (row.budget === null) {
+                  <span class="dashboard__muted">Sin acceso</span>
+                } @else if (row.budget.isComplete) {
+                  <i class="pi pi-check-circle kpi__icon--good"></i> Sí
+                } @else {
+                  <i class="pi pi-exclamation-triangle kpi__icon--warning"></i> No
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </section>
+    }
+  }
+
+  <!-- Compañía -->
   @if (company(); as companyInfo) {
     <p-card [header]="companyInfo.businessName">
       <div class="dashboard__company">

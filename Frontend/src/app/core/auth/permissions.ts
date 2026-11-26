@@ -33,6 +33,8 @@ export const Permission = {
   suppliersRead: 'SUPPLIERS_READ',
   suppliersWrite: 'SUPPLIERS_WRITE',
   catalogsWrite: 'CATALOGS_WRITE',
+  usersPasswordRecoveryEnable: 'USERS_PASSWORD_RECOVERY_ENABLE',
+  auditBootstrapRead: 'AUDIT_BOOTSTRAP_READ',
   profileReadSelf: 'PROFILE_READ_SELF',
   profileUpdateSelf: 'PROFILE_UPDATE_SELF',
   profileChangePasswordSelf: 'PROFILE_CHANGE_PASSWORD_SELF'

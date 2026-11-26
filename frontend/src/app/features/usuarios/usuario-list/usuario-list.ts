@@ -23,9 +23,11 @@ const ROLE_OPTIONS: { label: string; value: RoleCode }[] = [
   { label: 'Auditor', value: 'AUDITOR' }
 ];
 
+import { UserFormDialog } from '../user-form-dialog/user-form-dialog';
+
 @Component({
   selector: 'app-usuario-list',
-  imports: [TableModule, TagModule, ButtonModule, DialogModule, SelectModule, InputTextModule, ReactiveFormsModule],
+  imports: [TableModule, TagModule, ButtonModule, DialogModule, SelectModule, InputTextModule, ReactiveFormsModule, UserFormDialog],
   templateUrl: './usuario-list.html',
   styleUrl: './usuario-list.scss'
 })
@@ -50,6 +52,13 @@ export class UsuarioList {
   readonly canReactivate = this.authService.can(Permission.usersDeactivate);
   /** `COMPANIES_READ` solo lo tiene ADMINISTRADOR; sin él hay que digitar el GUID de la compañía. */
   readonly canListCompanies = this.authService.can(Permission.companiesRead);
+
+  readonly canCreate = this.authService.can(Permission.usersCreate);
+  readonly canUpdate = this.authService.can(Permission.usersUpdate);
+  readonly canEnableRecovery = this.authService.can(Permission.usersPasswordRecoveryEnable);
+
+  readonly formVisible = signal(false);
+  readonly editingUser = signal<UserListItem | null>(null);
 
   readonly roleDialogVisible = signal(false);
   readonly companyDialogVisible = signal(false);
@@ -78,6 +87,29 @@ export class UsuarioList {
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
+    });
+  }
+
+  openForm(user: UserListItem | null) {
+    this.editingUser.set(user);
+    this.formVisible.set(true);
+  }
+
+  enableRecovery(user: UserListItem) {
+    this.confirmationService.confirm({
+      header: 'Habilitar recuperación de contraseña',
+      message: `¿Confirmas habilitar la recuperación de contraseña de "${user.username}"?`,
+      accept: () => {
+        this.userService.enablePasswordRecovery(user.userId, 'Habilitado desde administración').subscribe({
+          next: () => this.messageService.add({ severity: 'success', summary: 'Recuperación habilitada' }),
+          error: (error: unknown) =>
+            this.messageService.add({
+              severity: 'error',
+              summary: 'No se pudo habilitar la recuperación',
+              detail: resolveApiError(error).message
+            })
+        });
+      }
     });
   }
 

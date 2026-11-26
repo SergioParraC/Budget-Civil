@@ -9,6 +9,7 @@ import {
   MatrixDetail,
   UpdateMatrixComponentRequest
 } from '../models/apu.model';
+import { ApuCopyPreview, CopyApuRequest, ResourceUsageReport } from '../models/apu.model';
 
 /** APUs del proyecto y composición de Matrices (`REQ-APUS-19`, `REQ-APUS-06`). */
 @Injectable({ providedIn: 'root' })
@@ -37,6 +38,26 @@ export class ApuService {
     params = params.set('pageSize', query.pageSize ?? 10);
 
     return this.http.get<ApuListResponse>(`${this.base(projectId)}/apus`, { params });
+  }
+
+  copyPreview(projectId: string, sourceApuId: string) {
+    return this.http.get<ApuCopyPreview>(`${this.base(projectId)}/apus/copy/preview`, {
+      params: new HttpParams().set('sourceApuId', sourceApuId)
+    });
+  }
+
+  copy(projectId: string, request: CopyApuRequest) {
+    return this.http.post<unknown>(`${this.base(projectId)}/apus/copy`, request);
+  }
+
+  copyMatrix(projectId: string, sourceMatrixResourceId: string) {
+    return this.http.post<{ matrixResourceId: string }>(`${this.base(projectId)}/matrices/copy`, {
+      sourceMatrixResourceId
+    });
+  }
+
+  resourceUsage(projectId: string) {
+    return this.http.get<ResourceUsageReport>(`${this.base(projectId)}/resource-usage`);
   }
 
   getById(projectId: string, apuId: string) {

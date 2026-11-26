@@ -177,3 +177,57 @@ function storedWasteForType(detail: ApuDetail, typeCode: string): number {
   const withStoredWaste = group.items.find((item) => (item.wastePercentage ?? 0) > 0);
   return withStoredWaste?.wastePercentage ?? group.items[0]?.wastePercentage ?? 0;
 }
+
+/** Copia de APU (`GET /apus/copy/preview`, `POST /apus/copy`). */
+export interface ApuCopyCandidate {
+  resourceId: string;
+  description: string;
+  unit: string | null;
+  unitPrice: number | null;
+}
+
+export interface ApuCopyPreviewItem {
+  sourceResourceId: string;
+  description: string;
+  unit: string | null;
+  unitPrice: number | null;
+  match: 'EXACT' | 'SIMILAR' | 'NONE';
+  requiresResolution: boolean;
+  candidates: ApuCopyCandidate[];
+}
+
+export interface ApuCopyPreview {
+  sourceApuId: string;
+  items: ApuCopyPreviewItem[];
+}
+
+export interface ApuCopyResolution {
+  sourceResourceId: string;
+  decision: 'USE_EXISTING' | 'KEEP_ORIGIN';
+  existingResourceId?: string;
+}
+
+export interface CopyApuRequest {
+  sourceApuId: string;
+  target: { code: string; wbsChapterId: string | null; quantityWork: number };
+  resolutions: ApuCopyResolution[];
+}
+
+/** `GET /projects/{id}/resource-usage`. */
+export interface ResourceUsageReport {
+  projectId: string;
+  totalCost: number | null;
+  resources: {
+    resourceType: string;
+    resourceTypeName: string;
+    subtotal: number | null;
+    items: {
+      resourceId: string;
+      description: string;
+      unit: string | null;
+      unitPrice: number | null;
+      quantity: number;
+      totalPrice: number | null;
+    }[];
+  }[];
+}

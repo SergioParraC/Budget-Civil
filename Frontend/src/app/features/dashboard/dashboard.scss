@@ -1,10 +1,86 @@
+$accent: #2a78d6;
+$accent-track: #cde2fb;
+$good: #0ca30c;
+$warning: #fab219;
+$critical: #d03b3b;
+$muted: var(--p-text-muted-color, #6b7280);
+$border: var(--p-content-border-color, #e5e7eb);
+
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
 
-  &__role {
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+
+    h2 {
+      margin: 0;
+    }
+  }
+
+  &__header-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  &__muted {
     margin: 0;
+    font-size: 0.875rem;
+    color: $muted;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+  }
+
+  &__section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  &__link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--p-primary-color);
+    cursor: pointer;
+    text-align: left;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__row--selected td {
+    background: color-mix(in srgb, #{$accent} 8%, transparent);
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    small {
+      color: $muted;
+    }
   }
 
   &__company {
@@ -23,7 +99,7 @@
       font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--p-text-muted-color, #6b7280);
+      color: $muted;
     }
   }
 
@@ -36,6 +112,99 @@
 
   &__hint {
     margin: 0 0 0.75rem;
-    color: var(--p-text-muted-color, #6b7280);
+    color: $muted;
+  }
+}
+
+:host ::ng-deep .dashboard__select {
+  min-width: 18rem;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid $border;
+  border-radius: 0.75rem;
+  background: var(--p-content-background, #fff);
+
+  &__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $muted;
+  }
+
+  &__value {
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+
+    small {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: $muted;
+    }
+  }
+
+  &__note {
+    font-size: 0.8125rem;
+    color: $muted;
+  }
+
+  &__icon--good {
+    color: $good;
+  }
+
+  &__icon--warning {
+    color: $warning;
+  }
+
+  &__icon--critical {
+    color: $critical;
+  }
+}
+
+.mini-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 9rem;
+
+  &__track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: $accent-track;
+    overflow: hidden;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+
+    &--ok {
+      background: $accent;
+    }
+
+    &--warning {
+      background: $warning;
+    }
+
+    &--critical {
+      background: $critical;
+    }
+  }
+
+  &__value {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
   }
 }

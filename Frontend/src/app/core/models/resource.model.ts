@@ -179,3 +179,11 @@ export interface ChangeResourceQuotationStatusResponse {
   pendingResources: number;
   allQuoted: boolean;
 }
+
+/** `GET /suppliers/{id}/location-alert`. */
+export interface LocationAlert {
+  canCompare: boolean;
+  isSameLocation: boolean;
+  code: string;
+  message: string;
+}

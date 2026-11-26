@@ -1,5 +1,52 @@
-<p-card header="Mi perfil">
-  <p>Usuario: {{ currentUser()?.username }}</p>
-  <p>Email: {{ currentUser()?.email }}</p>
-  <p>Rol: {{ currentUser()?.role }}</p>
-</p-card>
+<div class="page">
+  <h2>Mi perfil</h2>
+  <p class="page__subtitle">Rol: {{ currentUser()?.role }}</p>
+
+  @if (errorMessage()) {
+    <p-message severity="error" [text]="errorMessage()!" />
+  }
+
+  <p-card header="Datos personales">
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-stack">
+      <div class="form-columns">
+        <div class="field"><label for="firstName">Primer nombre</label><input id="firstName" pInputText formControlName="firstName" /></div>
+        <div class="field"><label for="middleName">Segundo nombre</label><input id="middleName" pInputText formControlName="middleName" /></div>
+        <div class="field"><label for="lastName">Primer apellido</label><input id="lastName" pInputText formControlName="lastName" /></div>
+        <div class="field"><label for="secondLastName">Segundo apellido</label><input id="secondLastName" pInputText formControlName="secondLastName" /></div>
+        <div class="field">
+          <label>Tipo de documento</label>
+          <p-select formControlName="documentType" [options]="documentTypes()" optionLabel="name" optionValue="code" appendTo="body" ariaLabel="Tipo de documento" />
+        </div>
+        <div class="field"><label for="documentNumber">Número de documento</label><input id="documentNumber" pInputText formControlName="documentNumber" /></div>
+        <div class="field"><label for="birthDate">Fecha de nacimiento</label><input id="birthDate" type="date" pInputText formControlName="birthDate" /></div>
+        <div class="field"><label for="email">Correo</label><input id="email" type="email" pInputText formControlName="email" /></div>
+        <div class="field"><label for="username">Usuario</label><input id="username" pInputText formControlName="username" /></div>
+        <div class="field"><label for="professionalCard">Tarjeta profesional</label><input id="professionalCard" pInputText formControlName="professionalCard" /></div>
+        <div class="field"><label for="cardDate">Fecha de expedición</label><input id="cardDate" type="date" pInputText formControlName="professionalCardIssuedAt" /></div>
+      </div>
+
+      @if (loaded()) {
+        <app-location-fields [group]="form.controls.residence" />
+      }
+
+      <div><p-button type="submit" label="Guardar cambios" icon="pi pi-check" [loading]="saving()" [disabled]="!loaded()" /></div>
+    </form>
+  </p-card>
+
+  <p-card header="Cambiar contraseña">
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="form-stack">
+      <div class="form-columns">
+        <div class="field">
+          <label>Contraseña actual</label>
+          <p-password formControlName="currentPassword" [feedback]="false" [toggleMask]="true" [fluid]="true" ariaLabel="Contraseña actual" />
+        </div>
+        <div class="field">
+          <label>Contraseña nueva</label>
+          <p-password formControlName="newPassword" [feedback]="false" [toggleMask]="true" [fluid]="true" ariaLabel="Contraseña nueva" />
+          <small>{{ passwordHint }}</small>
+        </div>
+      </div>
+      <div><p-button type="submit" label="Cambiar contraseña" icon="pi pi-key" [loading]="changing()" /></div>
+    </form>
+  </p-card>
+</div>
